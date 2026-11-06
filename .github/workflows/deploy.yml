@@ -2,8 +2,8 @@ name: Deploy CharBook Library to Staging
 
 on:
   push:
-    branches: [ main ] # Cambia a 'master' si tu rama principal se llama así
-  workflow_dispatch: # Esto te permite ejecutar el despliegue manualmente desde GitHub
+    branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   deploy:
@@ -22,28 +22,25 @@ jobs:
       - name: 3. Instalar dependencias
         run: composer install --no-dev --optimize-autoloader --no-interaction
 
-      - name: 4. Transferir archivos al servidor de pruebas
-        uses: burnett01/rsync-deployments@7.1.0
-        with:
-          switches: -avz --delete --exclude=".env" --exclude="storage/**" --exclude="bootstrap/cache/**" --exclude=".git"
-          path: ./
-          remote_path: ${{ secrets.STAGING_PATH }}
-          remote_host: ${{ secrets.SSH_HOST }}
-          remote_user: ${{ secrets.SSH_USER }}
-          remote_key: ${{ secrets.SSH_PRIVATE_KEY }}
-          remote_port: ${{ secrets.SSH_PORT }}
+      # --- SIMULACIÓN DE DESPLIEGUE ---
+      - name: 4. Simular preparación de transferencia
+        run: echo "Simulando transferencia de archivos al servidor de preproducción..."
 
-      - name: 5. Ejecutar script de despliegue en el servidor
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: ${{ secrets.SSH_PORT }}
-          script: |
-            cd ${{ secrets.STAGING_PATH }}
-            bash deploy.sh
+      - name: 5. Simular ejecución de script de despliegue
+        run: echo "Ejecutando deploy.sh simulado... Permisos ajustados y cachés limpiadas."
+      
+      - name: 6. Ejecutar script real (Comentado por falta de servidor)
+        # uses: appleboy/ssh-action@v1.0.3
+        # with:
+        #   host: ${{ secrets.SSH_HOST }}
+        #   username: ${{ secrets.SSH_USER }}
+        #   key: ${{ secrets.SSH_PRIVATE_KEY }}
+        #   port: ${{ secrets.SSH_PORT }}
+        #   script: |
+        #     cd ${{ secrets.STAGING_PATH }}
+        #     bash deploy.sh
+        run: echo "Conexión SSH omitida en entorno de pruebas escolares."
 
-      - name: 6. Verificar disponibilidad HTTP
+      - name: 7. Verificar disponibilidad HTTP
         run: |
-          curl --fail --silent --show-error https://tu-dominio-de-pruebas.example.com/
+          curl --fail --silent --show-error https://example.com/

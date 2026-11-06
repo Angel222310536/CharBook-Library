@@ -1,29 +1,49 @@
-name: Deploy CharBook Library to Azure
+name: Deploy CharBook Library to Staging
 
 on:
   push:
-    branches:
-      - main
+    branches: [ main ] # Cambia a 'master' si tu rama principal se llama así
+  workflow_dispatch: # Esto te permite ejecutar el despliegue manualmente desde GitHub
 
 jobs:
-  build-and-deploy:
+  deploy:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
+      - name: 1. Checkout del código
         uses: actions/checkout@v4
 
-      - name: Setup PHP
+      - name: 2. Configurar PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
+          extensions: mbstring, xml, curl, zip, bcmath, pdo_mysql
+          coverage: none
 
-      - name: Install Dependencies
-        run: |
-          composer install --no-dev --optimize-autoloader --no-interaction
+      - name: 3. Instalar dependencias
+        run: composer install --no-dev --optimize-autoloader --no-interaction
 
-      - name: Deploy to Azure Web App
-        uses: azure/webapps-deploy@v2
+      - name: 4. Transferir archivos al servidor de pruebas
+        uses: burnett01/rsync-deployments@7.1.0
         with:
-          app-name: 'app-charbook-library'
-          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          switches: -avz --delete --exclude=".env" --exclude="storage/**" --exclude="bootstrap/cache/**" --exclude=".git"
+          path: ./
+          remote_path: ${{ secrets.STAGING_PATH }}
+          remote_host: ${{ secrets.SSH_HOST }}
+          remote_user: ${{ secrets.SSH_USER }}
+          remote_key: ${{ secrets.SSH_PRIVATE_KEY }}
+          remote_port: ${{ secrets.SSH_PORT }}
+
+      - name: 5. Ejecutar script de despliegue en el servidor
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          script: |
+            cd ${{ secrets.STAGING_PATH }}
+            bash deploy.sh
+
+      - name: 6. Verificar disponibilidad HTTP
+        run: |
+          curl --fail --silent --show-error https://tu-dominio-de-pruebas.example.com/

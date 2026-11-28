@@ -1,0 +1,1 @@
+﻿Evidencia de ejemplo HU-39 (Rendimiento y carga - JMeter/k6)

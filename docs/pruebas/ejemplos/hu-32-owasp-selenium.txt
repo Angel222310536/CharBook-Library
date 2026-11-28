@@ -1,0 +1,1 @@
+﻿Evidencia de ejemplo HU-32 (Selenium - auditoria OWASP XSS/CSRF)

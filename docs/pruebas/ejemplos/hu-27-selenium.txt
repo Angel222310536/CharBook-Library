@@ -1,1 +1,0 @@
-﻿Evidencia de ejemplo HU-27 (Selenium - login, catalogo y lectura)

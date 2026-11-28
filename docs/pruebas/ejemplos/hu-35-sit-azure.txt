@@ -1,0 +1,1 @@
+﻿Evidencia de ejemplo HU-35 (SIT - almacenamiento y CDN en Azure)
